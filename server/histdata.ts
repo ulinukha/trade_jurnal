@@ -1,10 +1,8 @@
-import { execFile } from 'node:child_process'
+import { inflateRawSync } from 'node:zlib'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import type { Bar } from './types.ts'
 
-const execFileAsync = promisify(execFile)
 const EST_OFFSET_HOURS = 5
 
 type HistPeriod = {
@@ -66,17 +64,37 @@ async function downloadZip(pair: string, period: HistPeriod, zipPath: string) {
   return true
 }
 
-async function unzipCsv(zipPath: string) {
-  const { stdout } = await execFileAsync(
-    'python3',
-    [
-      '-c',
-      'import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1])\nname=[n for n in z.namelist() if n.lower().endswith(".csv")][0]\nsys.stdout.buffer.write(z.read(name))',
-      zipPath,
-    ],
-    { maxBuffer: 80 * 1024 * 1024, encoding: 'buffer' },
-  )
-  return Buffer.isBuffer(stdout) ? stdout.toString('utf8') : String(stdout)
+function unzipCsv(zipPath: string) {
+  return readFile(zipPath).then((buf) => {
+    let eocd = buf.length - 22
+    while (eocd >= 0 && buf.readUInt32LE(eocd) !== 0x06054b50) eocd -= 1
+    if (eocd < 0) throw new Error('Invalid HistData zip')
+    const entries = buf.readUInt16LE(eocd + 10)
+    let offset = buf.readUInt32LE(eocd + 16)
+    for (let i = 0; i < entries; i += 1) {
+      if (buf.readUInt32LE(offset) !== 0x02014b50) break
+      const method = buf.readUInt16LE(offset + 10)
+      const compressed = buf.readUInt32LE(offset + 20)
+      const nameLen = buf.readUInt16LE(offset + 28)
+      const extraLen = buf.readUInt16LE(offset + 30)
+      const commentLen = buf.readUInt16LE(offset + 32)
+      const localOffset = buf.readUInt32LE(offset + 42)
+      const name = buf
+        .subarray(offset + 46, offset + 46 + nameLen)
+        .toString('utf8')
+      if (name.toLowerCase().endsWith('.csv')) {
+        const localNameLen = buf.readUInt16LE(localOffset + 26)
+        const localExtraLen = buf.readUInt16LE(localOffset + 28)
+        const dataStart = localOffset + 30 + localNameLen + localExtraLen
+        const data = buf.subarray(dataStart, dataStart + compressed)
+        if (method === 0) return data.toString('utf8')
+        if (method === 8) return inflateRawSync(data).toString('utf8')
+        throw new Error(`Unsupported zip method ${method}`)
+      }
+      offset += 46 + nameLen + extraLen + commentLen
+    }
+    throw new Error('CSV not found in HistData zip')
+  })
 }
 
 function parseCsv(csv: string): Bar[] {

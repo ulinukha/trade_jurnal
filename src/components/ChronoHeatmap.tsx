@@ -66,6 +66,28 @@ const CHRONO_PAIRS = [
 
 type ChronoPairId = (typeof CHRONO_PAIRS)[number]['id']
 
+async function readChronoStatus(pair: ChronoPairId): Promise<ChronoStatus> {
+  const urls = import.meta.env.DEV
+    ? [`/api/chrono?symbol=${pair}`, `/chrono/${pair}.json`]
+    : [`/chrono/${pair}.json`, `/api/chrono?symbol=${pair}`]
+
+  let lastError = 'Gagal memuat chrono heatmap'
+  for (const url of urls) {
+    const res = await fetch(url)
+    const text = await res.text()
+    if (!text || text.trimStart().startsWith('<')) {
+      lastError = 'Chrono API tidak tersedia di server ini.'
+      continue
+    }
+    try {
+      return JSON.parse(text) as ChronoStatus
+    } catch {
+      lastError = 'Respons chrono bukan JSON.'
+    }
+  }
+  throw new Error(lastError)
+}
+
 export function ChronoHeatmap() {
   const [pair, setPair] = useState<ChronoPairId>(() =>
     localStorage.getItem('fikz-chrono-pair') === 'ustech' ? 'ustech' : 'xauusd',
@@ -81,8 +103,7 @@ export function ChronoHeatmap() {
 
     async function load() {
       try {
-        const res = await fetch(`/api/chrono?symbol=${pair}`)
-        const data = (await res.json()) as ChronoStatus
+        const data = await readChronoStatus(pair)
         if (cancelled) return
         setStatus(data)
         if (data.status === 'loading' || data.status === 'idle') {
