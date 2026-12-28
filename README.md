@@ -13,7 +13,7 @@ Stack: **React + Vite + TypeScript + Cloud Firestore**. Deploy di **Vercel**.
 - Auto-hitung **% kenaikan hari ini**
 - Summary: total profit selama ini, equity terkini, profit & win rate bulan ini
 - Kalender P/L bulanan + total mingguan
-- Target harian **10%** & stop loss **7,5%**
+- Target harian **+10%** & stop loss **-10%** dari close hari sebelumnya
 - **Withdraw** kapan saja — mengurangi equity di akun, tidak mengubah stat trading
 - Tanpa login — langsung baca/tulis Firestore (personal use)
 

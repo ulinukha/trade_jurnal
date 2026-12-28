@@ -1,0 +1,72 @@
+import { useCurrency } from '../context/CurrencyContext'
+import {
+  calcDayGuide,
+  formatPercent,
+  STOP_LOSS_PCT,
+  TARGET_PCT,
+} from '../utils/calc'
+
+interface DailyLimitsProps {
+  selectedDate: string
+  previousClose: number | null
+  dayProfit: number
+}
+
+export function DailyLimits({
+  selectedDate,
+  previousClose,
+  dayProfit,
+}: DailyLimitsProps) {
+  const { formatCurrency, formatPnL } = useCurrency()
+  const guide = calcDayGuide(previousClose, dayProfit)
+  const dayReturnPct =
+    previousClose && previousClose !== 0
+      ? (dayProfit / previousClose) * 100
+      : null
+
+  return (
+    <section
+      className={`panel daily-limits ${
+        guide?.shouldStop ? 'stop' : guide?.hitTarget ? 'target' : ''
+      }`}
+    >
+      {guide ? (
+        <>
+          <div className="daily-limit-item">
+            <span>Previous close</span>
+            <strong>{formatCurrency(guide.baseEquity)}</strong>
+          </div>
+          <div className="daily-limit-item up">
+            <span>Daily target +{(TARGET_PCT * 100).toFixed(0)}%</span>
+            <strong>{formatPnL(guide.targetProfit)}</strong>
+            <em>Balance {formatCurrency(guide.baseEquity + guide.targetProfit)}</em>
+          </div>
+          <div className="daily-limit-item down">
+            <span>Daily stop −{(STOP_LOSS_PCT * 100).toFixed(0)}%</span>
+            <strong>{formatPnL(-guide.stopLossAmount)}</strong>
+            <em>Balance {formatCurrency(guide.baseEquity - guide.stopLossAmount)}</em>
+          </div>
+          <div className="daily-limit-item">
+            <span>Day P/L · {selectedDate.replaceAll('-', '/')}</span>
+            <strong className={dayProfit >= 0 ? 'up' : 'down'}>
+              {formatPnL(dayProfit)}
+              {dayReturnPct !== null ? ` · ${formatPercent(dayReturnPct)}` : ''}
+            </strong>
+          </div>
+          <p className="daily-limit-status">
+            {guide.shouldStop
+              ? 'Daily stop reached. Stop trading for today.'
+              : guide.hitTarget
+                ? 'Daily target reached.'
+                : 'Limits are based on the previous day’s close.'}
+          </p>
+        </>
+      ) : (
+        <p className="daily-limit-status">
+          Set starting capital to calculate the +10% daily target and −10%
+          daily stop from the previous day’s close.
+        </p>
+      )}
+    </section>
+  )
+}

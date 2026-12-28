@@ -154,19 +154,35 @@ export function cashflowByDate(
 
 /** Compact P/L for calendar cells: +$85.40 / -$20.37 */
 export const TARGET_PCT = 0.1
-export const STOP_LOSS_PCT = 0.075
+export const STOP_LOSS_PCT = 0.1
 
 export interface DayGuide {
   baseEquity: number
   targetProfit: number
   stopLossAmount: number
-  /** true when daily P/L already hit/exceeded -7.5% */
+  /** true when daily P/L already hit/exceeded -10% */
   shouldStop: boolean
+  /** true when daily P/L already hit/exceeded +10% */
+  hitTarget: boolean
   lossPctOfBase: number
   progressToTargetPct: number | null
 }
 
-/** Target 10% & stop 7.5% based on previous day's ending equity. */
+/** Previous day's close: starting capital + prior P/L + cashflow before `date`. */
+export function calcPreviousClose(
+  initialEquity: number,
+  entries: { date: string; dailyProfit: number }[],
+  withdrawals: Withdrawal[],
+  date: string,
+): number {
+  const priorProfit = entries
+    .filter((e) => e.date < date)
+    .reduce((sum, e) => sum + e.dailyProfit, 0)
+  const cashflow = calcNetCashflow(withdrawals.filter((w) => w.date < date))
+  return initialEquity + priorProfit + cashflow
+}
+
+/** Target +10% & stop -10% based on previous day's close. */
 export function calcDayGuide(
   baseEquity: number | null,
   dailyProfit: number | null,
@@ -178,6 +194,7 @@ export function calcDayGuide(
   const profit = dailyProfit ?? 0
   const lossPctOfBase = profit < 0 ? (Math.abs(profit) / baseEquity) * 100 : 0
   const shouldStop = profit <= -stopLossAmount
+  const hitTarget = profit >= targetProfit
   const progressToTargetPct =
     dailyProfit !== null ? (dailyProfit / targetProfit) * 100 : null
 
@@ -186,6 +203,7 @@ export function calcDayGuide(
     targetProfit,
     stopLossAmount,
     shouldStop,
+    hitTarget,
     lossPctOfBase,
     progressToTargetPct,
   }

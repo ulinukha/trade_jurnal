@@ -4,6 +4,7 @@ import {
   doc,
   getDocs,
   setDoc,
+  writeBatch,
 } from 'firebase/firestore'
 import {
   deleteObject,
@@ -69,6 +70,23 @@ function toTrade(id: string, data: Record<string, unknown>): Trade | null {
     chartImagePath: data.chartImagePath
       ? String(data.chartImagePath)
       : undefined,
+    ticket: data.ticket ? String(data.ticket) : undefined,
+    openedAt: data.openedAt ? String(data.openedAt) : undefined,
+    closedAt: data.closedAt ? String(data.closedAt) : undefined,
+    stopLoss:
+      data.stopLoss === null || data.stopLoss === undefined || data.stopLoss === ''
+        ? null
+        : Number(data.stopLoss),
+    takeProfit:
+      data.takeProfit === null ||
+      data.takeProfit === undefined ||
+      data.takeProfit === ''
+        ? null
+        : Number(data.takeProfit),
+    commission:
+      data.commission === undefined ? undefined : Number(data.commission),
+    swap: data.swap === undefined ? undefined : Number(data.swap),
+    closeReason: data.closeReason ? String(data.closeReason) : undefined,
     createdAt: data.createdAt ? String(data.createdAt) : undefined,
     updatedAt: data.updatedAt ? String(data.updatedAt) : undefined,
   }
@@ -168,6 +186,30 @@ export async function saveTrade(
     reason: input.reason,
     ...(chartImageUrl ? { chartImageUrl } : {}),
     ...(chartImagePath ? { chartImagePath } : {}),
+    ...(input.ticket || existing?.ticket
+      ? { ticket: input.ticket ?? existing?.ticket }
+      : {}),
+    ...(input.openedAt || existing?.openedAt
+      ? { openedAt: input.openedAt ?? existing?.openedAt }
+      : {}),
+    ...(input.closedAt || existing?.closedAt
+      ? { closedAt: input.closedAt ?? existing?.closedAt }
+      : {}),
+    ...(input.stopLoss !== undefined || existing?.stopLoss !== undefined
+      ? { stopLoss: input.stopLoss ?? existing?.stopLoss ?? null }
+      : {}),
+    ...(input.takeProfit !== undefined || existing?.takeProfit !== undefined
+      ? { takeProfit: input.takeProfit ?? existing?.takeProfit ?? null }
+      : {}),
+    ...(input.commission !== undefined || existing?.commission !== undefined
+      ? { commission: input.commission ?? existing?.commission }
+      : {}),
+    ...(input.swap !== undefined || existing?.swap !== undefined
+      ? { swap: input.swap ?? existing?.swap }
+      : {}),
+    ...(input.closeReason || existing?.closeReason
+      ? { closeReason: input.closeReason ?? existing?.closeReason }
+      : {}),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   }
@@ -184,4 +226,49 @@ export async function saveTrade(
 export async function deleteTrade(trade: Trade): Promise<void> {
   await removeStoredChart(trade.chartImagePath)
   await deleteDoc(doc(requireDb(), COLLECTION, trade.id))
+}
+
+export async function importTrades(inputs: TradeInput[]): Promise<number> {
+  if (inputs.length === 0) return 0
+
+  const db = requireDb()
+  const now = new Date().toISOString()
+  const chunkSize = 400
+
+  for (let i = 0; i < inputs.length; i += chunkSize) {
+    const batch = writeBatch(db)
+    for (const input of inputs.slice(i, i + chunkSize)) {
+      const id = doc(collection(db, COLLECTION)).id
+      batch.set(doc(db, COLLECTION, id), {
+        kind: TRADE_KIND,
+        date: input.date,
+        pair: input.pair,
+        side: input.side,
+        session: input.session,
+        result: input.result,
+        entryPrice: input.entryPrice,
+        exitPrice: input.exitPrice,
+        lot: input.lot,
+        profit: input.profit,
+        reason: input.reason,
+        ...(input.ticket ? { ticket: input.ticket } : {}),
+        ...(input.openedAt ? { openedAt: input.openedAt } : {}),
+        ...(input.closedAt ? { closedAt: input.closedAt } : {}),
+        ...(input.stopLoss !== undefined ? { stopLoss: input.stopLoss } : {}),
+        ...(input.takeProfit !== undefined
+          ? { takeProfit: input.takeProfit }
+          : {}),
+        ...(input.commission !== undefined
+          ? { commission: input.commission }
+          : {}),
+        ...(input.swap !== undefined ? { swap: input.swap } : {}),
+        ...(input.closeReason ? { closeReason: input.closeReason } : {}),
+        createdAt: input.openedAt ?? now,
+        updatedAt: now,
+      })
+    }
+    await batch.commit()
+  }
+
+  return inputs.length
 }

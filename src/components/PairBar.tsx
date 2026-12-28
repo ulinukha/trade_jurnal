@@ -4,9 +4,10 @@ import type { Trade } from '../types/journal'
 interface PairBarProps {
   trades: Trade[]
   onAddTrade: (pair?: string) => void
+  onImportCsv: () => void
 }
 
-export function PairBar({ trades, onAddTrade }: PairBarProps) {
+export function PairBar({ trades, onAddTrade, onImportCsv }: PairBarProps) {
   const presets = new Set<string>(PRESET_PAIRS)
   const extra = [
     ...new Set(trades.map((t) => t.pair).filter((p) => !presets.has(p))),
@@ -39,13 +40,18 @@ export function PairBar({ trades, onAddTrade }: PairBarProps) {
           )
         })}
       </div>
-      <button
-        type="button"
-        className="btn primary pair-add"
-        onClick={() => onAddTrade()}
-      >
-        + /trade
-      </button>
+      <div className="pair-bar-actions">
+        <button type="button" className="btn ghost" onClick={onImportCsv}>
+          Import CSV
+        </button>
+        <button
+          type="button"
+          className="btn primary pair-add"
+          onClick={() => onAddTrade()}
+        >
+          + /trade
+        </button>
+      </div>
     </section>
   )
 }

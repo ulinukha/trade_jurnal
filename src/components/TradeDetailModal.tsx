@@ -112,6 +112,13 @@ export function TradeDetailModal({
           </div>
         </div>
 
+        {trade.ticket ? (
+          <div className="trade-detail-reason">
+            <p className="stat-label">Ticket</p>
+            <p className="mono">{trade.ticket}</p>
+          </div>
+        ) : null}
+
         <div className="trade-detail-reason">
           <p className="stat-label">Reason</p>
           <p>{trade.reason}</p>

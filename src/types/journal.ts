@@ -30,6 +30,14 @@ export interface Trade {
   reason: string
   chartImageUrl: string
   chartImagePath?: string
+  ticket?: string
+  openedAt?: string
+  closedAt?: string
+  stopLoss?: number | null
+  takeProfit?: number | null
+  commission?: number
+  swap?: number
+  closeReason?: string
   createdAt?: string
   updatedAt?: string
 }
@@ -45,6 +53,14 @@ export type TradeInput = {
   lot: number
   profit: number
   reason: string
+  ticket?: string
+  openedAt?: string
+  closedAt?: string
+  stopLoss?: number | null
+  takeProfit?: number | null
+  commission?: number
+  swap?: number
+  closeReason?: string
 }
 
 /** Rekap harian — dihitung dari daftar trade, tidak disimpan terpisah. */
@@ -60,7 +76,16 @@ export interface DailyEntry {
   updatedAt?: string
 }
 
-export const APP_CURRENCIES = ['USD', 'CENT', 'IDR'] as const
+export const APP_CURRENCIES = [
+  'USD',
+  'CENT',
+  'IDR',
+  'CNY',
+  'EUR',
+  'HKD',
+  'SGD',
+  'AUD',
+] as const
 export type AppCurrency = (typeof APP_CURRENCIES)[number]
 
 export interface AppSettings {

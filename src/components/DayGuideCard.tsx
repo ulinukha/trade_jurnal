@@ -61,7 +61,7 @@ export function DayGuideCard({
         </div>
         <div>
           <p className="stat-label">
-            Max loss / stop ({(STOP_LOSS_PCT * 100).toFixed(1)}%)
+            Max loss / stop ({(STOP_LOSS_PCT * 100).toFixed(0)}%)
           </p>
           <p className="guide-value down">
             −{formatCurrency(guide.stopLossAmount)}
@@ -91,7 +91,7 @@ export function DayGuideCard({
           <strong>STOP trading today.</strong>
           <span>
             Loss is already {guide.lossPctOfBase.toFixed(2)}% of the reference
-            balance (limit {(STOP_LOSS_PCT * 100).toFixed(1)}% /{' '}
+            balance (limit {(STOP_LOSS_PCT * 100).toFixed(0)}% /{' '}
             {formatCurrency(guide.stopLossAmount)}). Protect capital — continue
             tomorrow.
           </span>

@@ -13,8 +13,9 @@ interface TradeHistoryProps {
 }
 
 function openTime(trade: Trade) {
-  if (!trade.createdAt) return trade.date
-  return `${trade.date} ${format(new Date(trade.createdAt), 'HH:mm')}`
+  const stamp = trade.openedAt ?? trade.createdAt
+  if (!stamp) return trade.date
+  return `${trade.date} ${format(new Date(stamp), 'HH:mm')}`
 }
 
 function IconHistory() {
@@ -71,7 +72,7 @@ export function TradeHistory({
             <h2>Executed trade history & outcomes</h2>
             <p className="hint">
               {showingDay
-                ? `Filtered by ${selectedDate}`
+                ? `Filtered by ${selectedDate.replaceAll('-', '/')}`
                 : 'Realized setups record — click a calendar date to filter'}
             </p>
           </div>
@@ -92,7 +93,7 @@ export function TradeHistory({
       </div>
 
       {rows.length === 0 ? (
-        <p className="empty">No trades yet. Open /trade to log one.</p>
+        <p className="empty">No trades yet. Open /trade or import a CSV.</p>
       ) : (
         <div className="trade-table-wrap">
           <table className="trade-table">

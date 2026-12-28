@@ -48,11 +48,335 @@ textarea {
   color: inherit;
 }
 
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.shell-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.side-nav {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 78px;
+  min-height: 100vh;
+  padding: 1rem 0.6rem;
+  border-right: 1px solid var(--line);
+  background:
+    radial-gradient(120px 80px at 50% 0%, rgba(240, 161, 74, 0.16), transparent 70%),
+    #0b0f15;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: width 0.18s ease;
+}
+
+.side-nav.open {
+  width: 196px;
+}
+
+.side-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 42px;
+  padding: 0.15rem 0.2rem;
+}
+
+.side-nav-logo {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #07090d;
+  border: 1px solid #2a3140;
+  box-shadow: 0 0 0 4px rgba(240, 161, 74, 0.08), 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+.side-nav-logo-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd19a, #f0a14a 55%, #d67d22);
+  box-shadow: 0 0 14px rgba(240, 161, 74, 0.7);
+}
+
+.side-nav-brand-text {
+  display: grid;
+  line-height: 1.05;
+}
+
+.side-nav-brand-text strong {
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.side-nav-brand-text em {
+  font-style: normal;
+  color: var(--orange);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.side-nav-toggle {
+  width: 100%;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  background: #141922;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.side-nav-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.side-nav-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.side-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 14px;
+  padding: 0.45rem;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.side-nav-item.active {
+  background: linear-gradient(180deg, #1d2430, #161c26);
+  border-color: rgba(240, 161, 74, 0.35);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px rgba(240, 161, 74, 0.08);
+}
+
+.side-nav-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #141922;
+  border: 1px solid #2a3140;
+}
+
+.side-nav-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.side-nav-item.active .side-nav-icon {
+  background: rgba(240, 161, 74, 0.14);
+  border-color: rgba(240, 161, 74, 0.45);
+  box-shadow: 0 0 16px rgba(240, 161, 74, 0.18);
+}
+
+.side-nav:not(.open) .side-nav-label,
+.side-nav:not(.open) .side-nav-brand-text {
+  display: none;
+}
+
+.side-nav:not(.open) .side-nav-brand,
+.side-nav:not(.open) .side-nav-item {
+  justify-content: center;
+}
+
 .app {
   width: 100%;
   max-width: 1680px;
   margin: 0 auto;
   padding: 1.4rem 1.2rem 3rem;
+}
+
+.chrono-page {
+  width: 100%;
+  padding: 1.4rem 1.2rem 3rem;
+}
+
+.chrono-pairs {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0 0 0.9rem;
+}
+
+.chrono-pair {
+  border: 1px solid var(--line);
+  background: #151a22;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chrono-pair.active {
+  color: var(--ink);
+  border-color: var(--orange);
+  background: #1a2029;
+}
+
+.chrono-panel {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.chrono-meta p {
+  margin: 0;
+}
+
+.chrono-legend,
+.chrono-hours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.chrono-swatch,
+.chrono-hour {
+  border: 1px solid var(--line);
+  background: #151a22;
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.chrono-hour {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.chrono-hour.active {
+  color: var(--ink);
+  border-color: var(--orange);
+}
+
+.chrono-swatch.up,
+.chrono-cell.up {
+  background: rgba(34, 197, 94, 0.18);
+  color: #86efac;
+}
+
+.chrono-swatch.up.strong,
+.chrono-cell.up.strong {
+  background: rgba(34, 197, 94, 0.38);
+  color: #bbf7d0;
+}
+
+.chrono-swatch.down,
+.chrono-cell.down {
+  background: rgba(244, 63, 94, 0.18);
+  color: #fda4af;
+}
+
+.chrono-swatch.down.strong,
+.chrono-cell.down.strong {
+  background: rgba(244, 63, 94, 0.38);
+  color: #fecdd3;
+}
+
+.chrono-progress p {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+}
+
+.chrono-progress-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #1a2029;
+  overflow: hidden;
+}
+
+.chrono-progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+}
+
+.chrono-table-wrap {
+  max-height: min(72vh, 920px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.chrono-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+
+.chrono-table th,
+.chrono-table td {
+  border-bottom: 1px solid #222833;
+  padding: 0.45rem 0.5rem;
+  text-align: center;
+}
+
+.chrono-table thead th {
+  position: sticky;
+  top: 0;
+  background: #12161d;
+  z-index: 1;
+  font-size: 0.78rem;
+}
+
+.chrono-table thead span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.68rem;
+}
+
+.chrono-table tbody th {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.chrono-cell span,
+.chrono-cell strong {
+  display: block;
+}
+
+.chrono-cell span {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.chrono-empty,
+.chrono-note {
+  color: var(--muted);
 }
 
 .hero {
@@ -63,12 +387,24 @@ textarea {
   margin-bottom: 1.1rem;
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex: 0 0 auto;
+}
+
 .brand {
   margin: 0 0 0.35rem;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--orange);
 }
 
@@ -92,34 +428,28 @@ textarea {
   color: #ff8fa0;
 }
 
-.currency-toggle {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.18rem;
-  padding: 0.22rem;
-  border-radius: 10px;
-  background: #0f131a;
-  border: 1px solid var(--line);
+.currency-select-wrap {
+  display: inline-flex;
 }
 
-.currency-toggle-btn {
-  border: none;
-  background: transparent;
-  border-radius: 8px;
-  padding: 0.38rem 0.55rem;
-  font-size: 0.7rem;
+.currency-select {
+  min-width: 11.5rem;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background:
+    #0f131a
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b95a3' d='M1.2 1.2 6 6l4.8-4.8'/%3E%3C/svg%3E")
+    no-repeat right 0.7rem center;
+  padding: 0.48rem 2rem 0.48rem 0.75rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--muted);
+  letter-spacing: 0.03em;
+  color: var(--ink);
   cursor: pointer;
 }
 
-.currency-toggle-btn.active {
-  background: #1a2029;
-  color: var(--ink);
-}
-
-.currency-toggle-btn:disabled {
+.currency-select:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -325,9 +655,64 @@ textarea {
   font-size: 0.68rem;
 }
 
+.pair-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
 .pair-add {
   flex: 0 0 auto;
-  margin-left: auto;
+}
+
+.import-csv-modal {
+  width: min(760px, calc(100vw - 2rem));
+}
+
+.import-drop {
+  margin: 0.9rem 0;
+  min-height: 110px;
+}
+
+.import-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
+}
+
+.import-preview-wrap {
+  max-height: 240px;
+  overflow: auto;
+  margin-bottom: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.import-status {
+  display: inline-flex;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.import-status.new {
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+
+.import-status.duplicate {
+  background: rgba(167, 139, 250, 0.16);
+  color: #c4b5fd;
+}
+
+.import-status.invalid {
+  background: rgba(244, 63, 94, 0.14);
+  color: #fda4af;
 }
 
 .dashboard {
@@ -335,6 +720,12 @@ textarea {
   grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
   gap: 1rem;
   align-items: start;
+}
+
+.history-stack {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
 }
 
 .panel,
@@ -438,6 +829,61 @@ textarea {
   background: rgba(124, 58, 237, 0.16);
   border: 1px solid rgba(167, 139, 250, 0.5);
   box-shadow: 0 -3px 8px -3px rgba(167, 139, 250, 0.45);
+}
+
+.daily-limits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.daily-limits.stop {
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+.daily-limits.target {
+  border-color: rgba(34, 197, 94, 0.4);
+}
+
+.daily-limit-item {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.daily-limit-item span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.daily-limit-item strong {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+}
+
+.daily-limit-item em {
+  font-style: normal;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.daily-limit-status {
+  grid-column: 1 / -1;
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.daily-limits.stop .daily-limit-status {
+  color: #ff8fa0;
+}
+
+.daily-limits.target .daily-limit-status {
+  color: #86efac;
 }
 
 .history-chip.teal {
@@ -1435,7 +1881,8 @@ textarea {
   .summary-grid,
   .calendar-stats,
   .field-row,
-  .field-row.cols-2 {
+  .field-row.cols-2,
+  .daily-limits {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -1462,7 +1909,12 @@ textarea {
     grid-template-columns: 1fr;
   }
 
-  .app {
+  .app,
+  .chrono-page {
     padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .side-nav.open {
+    width: 168px;
   }
 }

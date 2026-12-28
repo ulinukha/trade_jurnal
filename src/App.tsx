@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ChronoHeatmap } from './components/ChronoHeatmap'
+import { DailyLimits } from './components/DailyLimits'
 import { DayDetailModal } from './components/DayDetailModal'
+import { SideNav, type TabId } from './components/SideNav'
+import { ImportCsvModal } from './components/ImportCsvModal'
 import { InitialEquitySetup } from './components/InitialEquitySetup'
 import { MonthCalendar } from './components/MonthCalendar'
 import { PairBar } from './components/PairBar'
@@ -10,7 +14,12 @@ import { TradeHistory } from './components/TradeHistory'
 import { firestoreLoadHint } from './lib/firebaseError'
 import { isFirebaseConfigured } from './lib/firebase'
 import { getSettings, saveCurrency, saveInitialEquity } from './services/journal'
-import { deleteTrade, getAllTrades, saveTrade } from './services/trades'
+import {
+  deleteTrade,
+  getAllTrades,
+  importTrades,
+  saveTrade,
+} from './services/trades'
 import {
   addWithdrawal,
   deleteWithdrawal,
@@ -26,6 +35,7 @@ import type {
 } from './types/journal'
 import { CurrencyProvider } from './context/CurrencyContext'
 import { tradesForDate, tradesToDailyEntries } from './utils/aggregate'
+import { calcPreviousClose } from './utils/calc'
 import { todayStr } from './utils/date'
 import './App.css'
 
@@ -41,6 +51,7 @@ export default function App() {
   const [editingTrade, setEditingTrade] = useState<Trade | null>(null)
   const [viewingTrade, setViewingTrade] = useState<Trade | null>(null)
   const [formOpen, setFormOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [prefillPair, setPrefillPair] = useState('')
   const [pairFilter, setPairFilter] = useState('all')
   const [initialEquity, setInitialEquity] = useState<number | null>(null)
@@ -49,6 +60,12 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [detailOpen, setDetailOpen] = useState(false)
+  const [tab, setTab] = useState<TabId>(() =>
+    localStorage.getItem('fikz-tab') === 'chrono' ? 'chrono' : 'logging',
+  )
+  const [navOpen, setNavOpen] = useState(
+    () => localStorage.getItem('fikz-nav') !== '0',
+  )
 
   const filteredTrades = useMemo(
     () =>
@@ -80,6 +97,15 @@ export default function App() {
   )
   const selectedEntry = allEntries.find((e) => e.date === selectedDate) ?? null
   const todayEntry = allEntries.find((e) => e.date === todayStr()) ?? null
+  const previousClose =
+    initialEquity === null
+      ? null
+      : calcPreviousClose(
+          initialEquity,
+          allEntries,
+          allWithdrawals,
+          selectedDate,
+        )
   const dayTrades = useMemo(
     () => tradesForDate(trades, selectedDate),
     [trades, selectedDate],
@@ -262,6 +288,29 @@ export default function App() {
     }
   }
 
+  async function handleImportCsv(inputs: TradeInput[]) {
+    setSaving(true)
+    setError('')
+    try {
+      await importTrades(inputs)
+      const latest = [...inputs].sort((a, b) => b.date.localeCompare(a.date))[0]
+      if (latest) {
+        setSelectedDate(latest.date)
+        setMonthValue(monthFromDate(latest.date))
+      }
+      setImportOpen(false)
+      await loadData()
+    } catch (err) {
+      console.error(err)
+      const message =
+        err instanceof Error ? err.message : 'Failed to import CSV.'
+      setError(message)
+      throw err instanceof Error ? err : new Error(message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function handleDelete(trade: Trade) {
     setSaving(true)
     setError('')
@@ -280,12 +329,39 @@ export default function App() {
 
   const detailWithdrawals = allWithdrawals.filter((w) => w.date === selectedDate)
 
+  function handleTab(next: TabId) {
+    setTab(next)
+    localStorage.setItem('fikz-tab', next)
+  }
+
+  function handleNavToggle() {
+    setNavOpen((open) => {
+      const next = !open
+      localStorage.setItem('fikz-nav', next ? '1' : '0')
+      return next
+    })
+  }
+
   return (
+    <div className="shell">
+      <SideNav
+        open={navOpen}
+        tab={tab}
+        onToggle={handleNavToggle}
+        onTab={handleTab}
+      />
+      <div className="shell-main">
+        {tab === 'chrono' ? (
+          <ChronoHeatmap />
+        ) : (
     <div className="app">
       <header className="hero">
-        <div>
-          <p className="brand">Trade Journal</p>
-          <h1>Account & portfolio overview</h1>
+        <div className="brand-row">
+          <img className="brand-logo" src="/favicon.svg" alt="" />
+          <div>
+            <p className="brand">Fikz Tracker</p>
+            <h1>Account & portfolio overview</h1>
+          </div>
         </div>
       </header>
 
@@ -312,16 +388,27 @@ export default function App() {
             withdrawals={allWithdrawals}
           />
 
-          <PairBar trades={trades} onAddTrade={openNewTrade} />
+          <PairBar
+            trades={trades}
+            onAddTrade={openNewTrade}
+            onImportCsv={() => setImportOpen(true)}
+          />
 
           <div className="dashboard">
-            <TradeHistory
-              trades={filteredTrades}
-              selectedDate={selectedDate}
-              selectedTradeId={viewingTrade?.id ?? editingTrade?.id}
-              onSelect={handleViewTrade}
-              onAdd={() => openNewTrade()}
-            />
+            <div className="history-stack">
+              <DailyLimits
+                selectedDate={selectedDate}
+                previousClose={previousClose}
+                dayProfit={selectedEntry?.dailyProfit ?? 0}
+              />
+              <TradeHistory
+                trades={filteredTrades}
+                selectedDate={selectedDate}
+                selectedTradeId={viewingTrade?.id ?? editingTrade?.id}
+                onSelect={handleViewTrade}
+                onAdd={() => openNewTrade()}
+              />
+            </div>
             <MonthCalendar
               monthValue={monthValue}
               entries={calendarMonthEntries}
@@ -342,6 +429,15 @@ export default function App() {
               onEdit={handleEditTrade}
             />
           )}
+
+          <ImportCsvModal
+            open={importOpen}
+            trades={trades}
+            hasInitialEquity={initialEquity !== null}
+            saving={saving}
+            onImport={handleImportCsv}
+            onClose={() => setImportOpen(false)}
+          />
 
           <TradeDialog
             open={formOpen}
@@ -375,6 +471,9 @@ export default function App() {
           )}
         </CurrencyProvider>
       )}
+    </div>
+        )}
+      </div>
     </div>
   )
 }

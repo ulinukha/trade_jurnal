@@ -1,5 +1,5 @@
-import { APP_CURRENCIES } from '../types/journal'
 import { useCurrency } from '../context/CurrencyContext'
+import { CURRENCY_OPTIONS, parseAppCurrency } from '../utils/currency'
 
 interface CurrencyToggleProps {
   disabled?: boolean
@@ -9,21 +9,24 @@ export function CurrencyToggle({ disabled }: CurrencyToggleProps) {
   const { currency, setCurrency } = useCurrency()
 
   return (
-    <div className="currency-toggle" role="group" aria-label="Currency">
-      {APP_CURRENCIES.map((code) => (
-        <button
-          key={code}
-          type="button"
-          className={`currency-toggle-btn ${currency === code ? 'active' : ''}`}
-          aria-pressed={currency === code}
-          disabled={disabled}
-          onClick={() => {
-            if (code !== currency) setCurrency(code)
-          }}
-        >
-          {code}
-        </button>
-      ))}
-    </div>
+    <label className="currency-select-wrap">
+      <span className="sr-only">Currency</span>
+      <select
+        className="currency-select"
+        aria-label="Currency"
+        value={currency}
+        disabled={disabled}
+        onChange={(e) => {
+          const next = parseAppCurrency(e.target.value)
+          if (next !== currency) setCurrency(next)
+        }}
+      >
+        {CURRENCY_OPTIONS.map((option) => (
+          <option key={option.code} value={option.code}>
+            {option.name}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }

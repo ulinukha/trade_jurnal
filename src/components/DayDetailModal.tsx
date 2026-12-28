@@ -125,13 +125,21 @@ export function DayDetailModal({
                       <p className="guide-value up">
                         {formatCurrency(guide.targetProfit)}
                       </p>
+                      <p className="hint">
+                        Balance{' '}
+                        {formatCurrency(guide.baseEquity + guide.targetProfit)}
+                      </p>
                     </div>
                     <div>
                       <p className="stat-label">
-                        Stop ({(STOP_LOSS_PCT * 100).toFixed(1)}%)
+                        Stop ({(STOP_LOSS_PCT * 100).toFixed(0)}%)
                       </p>
                       <p className="guide-value down">
                         −{formatCurrency(guide.stopLossAmount)}
+                      </p>
+                      <p className="hint">
+                        Balance{' '}
+                        {formatCurrency(guide.baseEquity - guide.stopLossAmount)}
                       </p>
                     </div>
                   </>
@@ -224,7 +232,7 @@ export function DayDetailModal({
 
         {guide?.shouldStop && (
           <p className="form-stop-banner" role="alert">
-            STOP — loss already exceeded the {(STOP_LOSS_PCT * 100).toFixed(1)}% limit.
+            STOP — loss already exceeded the {(STOP_LOSS_PCT * 100).toFixed(0)}% limit.
           </p>
         )}
 
