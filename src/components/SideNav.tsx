@@ -1,4 +1,4 @@
-type TabId = 'logging' | 'chrono'
+type TabId = 'logging' | 'chrono' | 'challenge'
 
 type SideNavProps = {
   open: boolean
@@ -21,6 +21,15 @@ function ChronoIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="8.2" />
       <path d="M12 7.6v4.7l3.1 1.9" />
+    </svg>
+  )
+}
+
+function ChallengeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M8 4.5h8.2A1.8 1.8 0 0 1 18 6.3v13.2l-6-2.6-6 2.6V6.3A1.8 1.8 0 0 1 7.8 4.5H8Z" />
+      <path d="m9.2 11.1 1.8 1.8 3.8-4" />
     </svg>
   )
 }
@@ -72,6 +81,18 @@ export function SideNav({ open, tab, onToggle, onTab }: SideNavProps) {
             <ChronoIcon />
           </span>
           <span className="side-nav-label">Chrono</span>
+        </button>
+        <button
+          type="button"
+          className={
+            tab === 'challenge' ? 'side-nav-item active' : 'side-nav-item'
+          }
+          onClick={() => onTab('challenge')}
+        >
+          <span className="side-nav-icon">
+            <ChallengeIcon />
+          </span>
+          <span className="side-nav-label">Challenge</span>
         </button>
       </nav>
     </aside>

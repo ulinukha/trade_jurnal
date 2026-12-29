@@ -91,6 +91,7 @@ export type AppCurrency = (typeof APP_CURRENCIES)[number]
 export interface AppSettings {
   initialEquity: number | null
   currency: AppCurrency
+  challengeChecks?: Record<string, boolean>
   updatedAt?: string
 }
 

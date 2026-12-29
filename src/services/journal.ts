@@ -12,9 +12,17 @@ export async function getSettings(): Promise<AppSettings | null> {
   if (!snap.exists()) return null
   const data = snap.data()
   const initialEquity = Number(data.initialEquity ?? 0)
+  const rawChecks = data.challengeChecks
+  const challengeChecks: Record<string, boolean> = {}
+  if (rawChecks && typeof rawChecks === 'object') {
+    for (const [date, value] of Object.entries(rawChecks as Record<string, unknown>)) {
+      if (typeof value === 'boolean') challengeChecks[date] = value
+    }
+  }
   return {
     initialEquity: initialEquity || null,
     currency: parseAppCurrency(data.currency),
+    challengeChecks,
     updatedAt: data.updatedAt ? String(data.updatedAt) : undefined,
   }
 }
@@ -37,6 +45,19 @@ export async function saveCurrency(currency: AppCurrency): Promise<void> {
     doc(requireDb(), COLLECTION, SETTINGS_ID),
     {
       currency,
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true },
+  )
+}
+
+export async function saveChallengeChecks(
+  challengeChecks: Record<string, boolean>,
+): Promise<void> {
+  await setDoc(
+    doc(requireDb(), COLLECTION, SETTINGS_ID),
+    {
+      challengeChecks,
       updatedAt: new Date().toISOString(),
     },
     { merge: true },

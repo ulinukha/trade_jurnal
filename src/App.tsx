@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ChallengePage } from './components/ChallengePage'
 import { ChronoHeatmap } from './components/ChronoHeatmap'
 import { DailyLimits } from './components/DailyLimits'
 import { DayDetailModal } from './components/DayDetailModal'
@@ -13,7 +14,12 @@ import { TradeDialog } from './components/TradeDialog'
 import { TradeHistory } from './components/TradeHistory'
 import { firestoreLoadHint } from './lib/firebaseError'
 import { isFirebaseConfigured } from './lib/firebase'
-import { getSettings, saveCurrency, saveInitialEquity } from './services/journal'
+import {
+  getSettings,
+  saveChallengeChecks,
+  saveCurrency,
+  saveInitialEquity,
+} from './services/journal'
 import {
   deleteTrade,
   getAllTrades,
@@ -43,6 +49,23 @@ function monthFromDate(date: string) {
   return date.slice(0, 7)
 }
 
+const CHALLENGE_CHECKS_KEY = 'fikz-challenge-checks'
+
+function readLocalChallengeChecks(): Record<string, boolean> {
+  try {
+    const raw = localStorage.getItem(CHALLENGE_CHECKS_KEY)
+    if (!raw) return {}
+    const parsed = JSON.parse(raw) as Record<string, unknown>
+    const checks: Record<string, boolean> = {}
+    for (const [date, value] of Object.entries(parsed)) {
+      if (typeof value === 'boolean') checks[date] = value
+    }
+    return checks
+  } catch {
+    return {}
+  }
+}
+
 export default function App() {
   const [selectedDate, setSelectedDate] = useState(todayStr)
   const [monthValue, setMonthValue] = useState(monthFromDate(todayStr()))
@@ -56,13 +79,20 @@ export default function App() {
   const [pairFilter, setPairFilter] = useState('all')
   const [initialEquity, setInitialEquity] = useState<number | null>(null)
   const [currency, setCurrency] = useState<AppCurrency>('USD')
+  const [challengeChecks, setChallengeChecks] = useState<Record<string, boolean>>(
+    () => readLocalChallengeChecks(),
+  )
+  const [challengeSave, setChallengeSave] = useState<
+    'idle' | 'saving' | 'saved' | 'error'
+  >('idle')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [detailOpen, setDetailOpen] = useState(false)
-  const [tab, setTab] = useState<TabId>(() =>
-    localStorage.getItem('fikz-tab') === 'chrono' ? 'chrono' : 'logging',
-  )
+  const [tab, setTab] = useState<TabId>(() => {
+    const saved = localStorage.getItem('fikz-tab')
+    return saved === 'chrono' || saved === 'challenge' ? saved : 'logging'
+  })
   const [navOpen, setNavOpen] = useState(
     () => localStorage.getItem('fikz-nav') !== '0',
   )
@@ -138,6 +168,16 @@ export default function App() {
       if (settingsRes.status === 'fulfilled') {
         setInitialEquity(settingsRes.value?.initialEquity ?? null)
         setCurrency(settingsRes.value?.currency ?? 'USD')
+        if (settingsRes.value?.challengeChecks) {
+          setChallengeChecks((current) => {
+            const next = {
+              ...current,
+              ...settingsRes.value?.challengeChecks,
+            }
+            localStorage.setItem(CHALLENGE_CHECKS_KEY, JSON.stringify(next))
+            return next
+          })
+        }
       }
       if (tradesRes.status === 'fulfilled') {
         setTrades(tradesRes.value)
@@ -329,6 +369,27 @@ export default function App() {
 
   const detailWithdrawals = allWithdrawals.filter((w) => w.date === selectedDate)
 
+  const handleChallengeCheck = useCallback(
+    async (date: string, checked: boolean) => {
+      const nextChecks = { ...challengeChecks, [date]: checked }
+      setChallengeChecks(nextChecks)
+      localStorage.setItem(CHALLENGE_CHECKS_KEY, JSON.stringify(nextChecks))
+      setChallengeSave('saving')
+      setError('')
+      try {
+        if (isFirebaseConfigured) {
+          await saveChallengeChecks(nextChecks)
+        }
+        setChallengeSave('saved')
+      } catch (err) {
+        console.error(err)
+        setChallengeSave('error')
+        setError(firestoreLoadHint(err) || 'Failed to save challenge checklist.')
+      }
+    },
+    [challengeChecks],
+  )
+
   function handleTab(next: TabId) {
     setTab(next)
     localStorage.setItem('fikz-tab', next)
@@ -353,6 +414,18 @@ export default function App() {
       <div className="shell-main">
         {tab === 'chrono' ? (
           <ChronoHeatmap />
+        ) : tab === 'challenge' ? (
+          <ChallengePage
+            loading={loading}
+            error={error}
+            initialEquity={initialEquity}
+            trades={trades}
+            withdrawals={allWithdrawals}
+            currency={currency}
+            checks={challengeChecks}
+            saveState={challengeSave}
+            onCheck={handleChallengeCheck}
+          />
         ) : (
     <div className="app">
       <header className="hero">
