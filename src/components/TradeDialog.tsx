@@ -13,9 +13,10 @@ import {
   TRADE_SESSIONS,
 } from '../types/journal'
 import { formatAmountInput, parseAmountInput } from '../utils/amountInput'
-import { isFutureDate, todayStr } from '../utils/date'
+import { formatDisplayDate, isFutureDate, todayStr } from '../utils/date'
 import { useCurrency } from '../context/CurrencyContext'
 import { AmountInput } from './AmountInput'
+import { DateField } from './DateField'
 
 interface TradeDialogProps {
   open: boolean
@@ -225,7 +226,9 @@ export function TradeDialog({
 
   async function handleDelete() {
     if (!existing) return
-    const ok = window.confirm(`Delete ${existing.pair} trade on ${existing.date}?`)
+    const ok = window.confirm(
+      `Delete ${existing.pair} trade on ${formatDisplayDate(existing.date)}?`,
+    )
     if (!ok) return
     await onDelete(existing)
   }
@@ -309,11 +312,10 @@ export function TradeDialog({
           <div className="trade-dialog-fields">
             <label className="field">
               <span>Date</span>
-              <input
-                type="date"
-                max={today}
+              <DateField
                 value={selectedDate}
-                onChange={(e) => onSelectDate(e.target.value)}
+                max={today}
+                onChange={onSelectDate}
               />
             </label>
 

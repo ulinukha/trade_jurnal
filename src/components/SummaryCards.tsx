@@ -8,6 +8,7 @@ import {
 } from '../utils/calc'
 import type { DailyEntry, Withdrawal } from '../types/journal'
 import { useCurrency } from '../context/CurrencyContext'
+import { formatDisplayDate } from '../utils/date'
 
 interface SummaryCardsProps {
   monthEntries: DailyEntry[]
@@ -144,7 +145,7 @@ export function SummaryCards({
               {day ? formatPercent(day.dailyReturnPct) : '—'}
             </p>
             <p className="stat-sub">
-              {dayEntry ? dayEntry.date : 'No trades today'}
+              {dayEntry ? formatDisplayDate(dayEntry.date) : 'No trades today'}
             </p>
           </div>
           <span className="stat-icon">

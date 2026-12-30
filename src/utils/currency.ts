@@ -133,6 +133,11 @@ const COMPACT_PREFIX: Partial<Record<AppCurrency, string>> = {
   AUD: 'A$',
 }
 
+function floorTo(value: number, digits: number) {
+  const factor = 10 ** digits
+  return Math.floor(value * factor + 1e-8) / factor
+}
+
 function formatCompactAbs(abs: number, currency: AppCurrency): string {
   const idr = currency === 'IDR'
   const locale = idr ? 'id-ID' : 'en-US'
@@ -140,7 +145,7 @@ function formatCompactAbs(abs: number, currency: AppCurrency): string {
     new Intl.NumberFormat(locale, {
       maximumFractionDigits: digits,
       minimumFractionDigits: 0,
-    }).format(n)
+    }).format(floorTo(n, digits))
 
   if (idr) {
     if (abs >= 1_000_000_000) return `${fmt(abs / 1_000_000_000, 1)}M`

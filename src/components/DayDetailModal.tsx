@@ -13,6 +13,7 @@ import {
   TARGET_PCT,
 } from '../utils/calc'
 import { useCurrency } from '../context/CurrencyContext'
+import { formatDisplayDate } from '../utils/date'
 
 interface DayDetailModalProps {
   date: string
@@ -61,7 +62,7 @@ export function DayDetailModal({
         <div className="modal-header">
           <div>
             <p className="eyebrow">Daily detail</p>
-            <h2 id="day-detail-title">{date}</h2>
+            <h2 id="day-detail-title">{formatDisplayDate(date)}</h2>
           </div>
           <button
             type="button"

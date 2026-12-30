@@ -12,6 +12,7 @@ import {
 } from '../utils/calc'
 import { useCurrency } from '../context/CurrencyContext'
 import { AmountInput } from './AmountInput'
+import { DateField } from './DateField'
 
 interface WithdrawModalProps {
   defaultDate: string
@@ -142,11 +143,10 @@ export function WithdrawModal({
 
           <label className="field">
             <span>Date</span>
-            <input
-              type="date"
+            <DateField
               value={date}
               max={format(new Date(), 'yyyy-MM-dd')}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
               required
             />
           </label>

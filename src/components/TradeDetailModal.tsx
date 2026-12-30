@@ -3,6 +3,7 @@ import type { Trade } from '../types/journal'
 import { SESSION_LABELS } from '../types/journal'
 import { useCurrency } from '../context/CurrencyContext'
 import { formatPrice } from '../utils/calc'
+import { formatDisplayDate } from '../utils/date'
 
 interface TradeDetailModalProps {
   trade: Trade
@@ -39,7 +40,7 @@ export function TradeDetailModal({
           <div>
             <p className="eyebrow">Trade detail</p>
             <h2 id="trade-detail-title">
-              {trade.pair} · {trade.date}
+              {trade.pair} · {formatDisplayDate(trade.date)}
             </h2>
           </div>
           <button

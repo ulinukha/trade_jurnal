@@ -1,4 +1,4 @@
-import { isFutureDate } from '../utils/date'
+import { formatDisplayDate, isFutureDate } from '../utils/date'
 import {
   calcDayGuide,
   formatPercent,
@@ -28,7 +28,7 @@ export function DayGuideCard({
         <div className="panel-header">
           <div>
             <p className="eyebrow">Daily guide</p>
-            <h2>{selectedDate.replaceAll('-', '/')}</h2>
+            <h2>{formatDisplayDate(selectedDate)}</h2>
           </div>
         </div>
         <p className="empty">
@@ -44,7 +44,7 @@ export function DayGuideCard({
       <div className="panel-header">
         <div>
           <p className="eyebrow">Daily guide</p>
-          <h2>{selectedDate.replaceAll('-', '/')}</h2>
+          <h2>{formatDisplayDate(selectedDate)}</h2>
         </div>
       </div>
 

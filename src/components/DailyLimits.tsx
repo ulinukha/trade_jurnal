@@ -5,6 +5,7 @@ import {
   STOP_LOSS_PCT,
   TARGET_PCT,
 } from '../utils/calc'
+import { formatDisplayDate } from '../utils/date'
 
 interface DailyLimitsProps {
   selectedDate: string
@@ -66,7 +67,7 @@ export function DailyLimits({
             </em>
           </div>
           <div className="daily-limit-item">
-            <span>Day P/L · {selectedDate.replaceAll('-', '/')}</span>
+            <span>Day P/L · {formatDisplayDate(selectedDate)}</span>
             <strong
               className={dayProfit >= 0 ? 'up' : 'down'}
               title={formatPnL(dayProfit)}

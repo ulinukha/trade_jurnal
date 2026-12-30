@@ -3,6 +3,7 @@ import type { Trade } from '../types/journal'
 import { SESSION_LABELS } from '../types/journal'
 import { useCurrency } from '../context/CurrencyContext'
 import { formatPrice } from '../utils/calc'
+import { formatDisplayDate } from '../utils/date'
 
 interface TradeHistoryProps {
   trades: Trade[]
@@ -14,8 +15,8 @@ interface TradeHistoryProps {
 
 function openTime(trade: Trade) {
   const stamp = trade.openedAt ?? trade.createdAt
-  if (!stamp) return trade.date
-  return `${trade.date} ${format(new Date(stamp), 'HH:mm')}`
+  if (!stamp) return formatDisplayDate(trade.date)
+  return `${formatDisplayDate(trade.date)} ${format(new Date(stamp), 'HH:mm')}`
 }
 
 function IconHistory() {
@@ -72,7 +73,7 @@ export function TradeHistory({
             <h2>Executed trade history & outcomes</h2>
             <p className="hint">
               {showingDay
-                ? `Filtered by ${selectedDate.replaceAll('-', '/')}`
+                ? `Filtered by ${formatDisplayDate(selectedDate)}`
                 : 'Realized setups record — click a calendar date to filter'}
             </p>
           </div>
