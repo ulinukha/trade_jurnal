@@ -155,6 +155,23 @@ function formatCompactAbs(abs: number, currency: AppCurrency): string {
   return fmt(abs, CURRENCY_META[currency].decimals)
 }
 
+function formatCompactBody(abs: number, currency: AppCurrency): string {
+  const compact = formatCompactAbs(abs, currency)
+  if (currency === 'IDR') return `Rp ${compact}`
+  if (currency === 'CENT') return `${compact}¢`
+  return `${COMPACT_PREFIX[currency] ?? ''}${compact}`
+}
+
+export function formatCompactCurrency(
+  value: number,
+  currency: AppCurrency = 'USD',
+): string {
+  const abs = Math.abs(value)
+  if (abs < 1_000) return formatCurrency(value, currency)
+  const compact = formatCompactBody(abs, currency)
+  return value < 0 ? `-${compact}` : compact
+}
+
 export function formatCompactPnL(
   value: number,
   currency: AppCurrency = 'USD',
@@ -168,4 +185,16 @@ export function formatCompactPnL(
   if (currency === 'IDR') return `${sign}${compact}`
   if (currency === 'CENT') return `${sign}${compact}¢`
   return `${sign}${COMPACT_PREFIX[currency] ?? ''}${compact}`
+}
+
+export function formatCompactSignedCurrency(
+  value: number,
+  currency: AppCurrency = 'USD',
+): string {
+  const abs = Math.abs(value)
+  if (abs < 1_000) return formatPnL(value, currency)
+  const compact = formatCompactBody(abs, currency)
+  if (value > 0) return `+${compact}`
+  if (value < 0) return `-${compact}`
+  return compact
 }

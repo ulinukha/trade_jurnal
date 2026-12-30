@@ -2,7 +2,9 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react'
 import type { AppCurrency } from '../types/journal'
 import {
   CURRENCY_META,
+  formatCompactCurrency as formatCompactCurrencyValue,
   formatCompactPnL as formatCompactPnLValue,
+  formatCompactSignedCurrency as formatCompactSignedCurrencyValue,
   formatCurrency as formatCurrencyValue,
   formatPnL as formatPnLValue,
   type CurrencyMeta,
@@ -14,6 +16,8 @@ interface CurrencyContextValue extends CurrencyMeta {
   formatCurrency: (value: number) => string
   formatPnL: (value: number) => string
   formatCompactPnL: (value: number) => string
+  formatCompactCurrency: (value: number) => string
+  formatCompactSignedCurrency: (value: number) => string
 }
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null)
@@ -38,6 +42,10 @@ export function CurrencyProvider({
       formatCurrency: (amount) => formatCurrencyValue(amount, currency),
       formatPnL: (amount) => formatPnLValue(amount, currency),
       formatCompactPnL: (amount) => formatCompactPnLValue(amount, currency),
+      formatCompactCurrency: (amount) =>
+        formatCompactCurrencyValue(amount, currency),
+      formatCompactSignedCurrency: (amount) =>
+        formatCompactSignedCurrencyValue(amount, currency),
     }
   }, [currency, onChange])
 

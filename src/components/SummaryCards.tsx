@@ -70,7 +70,8 @@ export function SummaryCards({
   initialEquity,
   withdrawals,
 }: SummaryCardsProps) {
-  const { formatCurrency, label } = useCurrency()
+  const { formatCurrency, formatCompactCurrency, formatCompactSignedCurrency } =
+    useCurrency()
   const allTime = calcPeriodSummary(allEntries)
   const dayEntry = todayEntry ?? selectedEntry
   const day = dayEntry ? calcDailyMetrics(dayEntry) : null
@@ -90,13 +91,20 @@ export function SummaryCards({
         <div className="stat-face">
           <div className="stat-copy">
             <p className="stat-label">Current Balance</p>
-            <p className="stat-value">
-              {balance !== null ? formatCurrency(balance) : '—'}
-              {balance !== null && <span className="stat-unit">{label}</span>}
+            <p
+              className="stat-value"
+              title={balance !== null ? formatCurrency(balance) : undefined}
+            >
+              {balance !== null ? formatCompactCurrency(balance) : '—'}
             </p>
-            <p className="stat-sub">
+            <p
+              className="stat-sub"
+              title={
+                initialEquity !== null ? formatCurrency(initialEquity) : undefined
+              }
+            >
               {initialEquity !== null
-                ? `Capital ${formatCurrency(initialEquity)}`
+                ? `Capital ${formatCompactCurrency(initialEquity)}`
                 : 'Starting capital not set'}
             </p>
           </div>
@@ -112,9 +120,9 @@ export function SummaryCards({
             <p className="stat-label">Total Profit</p>
             <p
               className={`stat-value ${allTime.totalProfit > 0 ? 'is-up' : allTime.totalProfit < 0 ? 'is-down' : ''}`}
+              title={formatCurrency(allTime.totalProfit)}
             >
-              {formatCurrency(allTime.totalProfit)}
-              <span className="stat-unit">{label}</span>
+              {formatCompactSignedCurrency(allTime.totalProfit)}
             </p>
             <p className="stat-sub accent">
               {allTime.tradingDays} days · {allTime.totalEntries} trades
@@ -151,9 +159,13 @@ export function SummaryCards({
             <p className="stat-label">Total PnL Today</p>
             <p
               className={`stat-value ${todayEntry && todayEntry.dailyProfit > 0 ? 'is-up' : todayEntry && todayEntry.dailyProfit < 0 ? 'is-down' : ''}`}
+              title={
+                todayEntry ? formatCurrency(todayEntry.dailyProfit) : undefined
+              }
             >
-              {todayEntry ? formatCurrency(todayEntry.dailyProfit) : '—'}
-              {todayEntry && <span className="stat-unit">{label}</span>}
+              {todayEntry
+                ? formatCompactSignedCurrency(todayEntry.dailyProfit)
+                : '—'}
             </p>
             <p className="stat-sub">
               {todayEntry
