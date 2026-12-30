@@ -1,6 +1,7 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import { requireDb } from '../lib/firebase'
 import type { AppCurrency, AppSettings } from '../types/journal'
+import { CHALLENGE_CHECKS_VERSION } from '../utils/challenge'
 import { parseAppCurrency } from '../utils/currency'
 
 /** Settings tetap di collection lama agar rules Firestore tidak perlu diubah. */
@@ -54,7 +55,7 @@ export async function saveCurrency(currency: AppCurrency): Promise<void> {
 
 export async function saveChallengeChecks(
   challengeChecks: Record<string, boolean>,
-  challengeChecksVersion = 3,
+  challengeChecksVersion = CHALLENGE_CHECKS_VERSION,
 ): Promise<void> {
   await setDoc(
     doc(requireDb(), COLLECTION, SETTINGS_ID),

@@ -230,7 +230,7 @@ export function ChallengePage({
                 if (row.kind === 'start') {
                   return (
                     <tr
-                      key={row.date}
+                      key={`start-${row.date}`}
                       className={
                         row.date === today
                           ? 'challenge-start today'
@@ -267,7 +267,7 @@ export function ChallengePage({
                   .join(' ')
 
                 return (
-                  <tr key={row.date} className={rowClass}>
+                  <tr key={`day-${row.day}`} className={rowClass}>
                     <td>
                       <button
                         type="button"
