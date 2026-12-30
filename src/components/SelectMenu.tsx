@@ -36,6 +36,7 @@ export function SelectMenu({
   const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
+  const alignedRef = useRef(false)
   const listId = useId()
   const selected = options.find((option) => option.value === value)
 
@@ -45,7 +46,8 @@ export function SelectMenu({
       return
     }
 
-    function updateBox() {
+    function updateBox(event?: Event) {
+      if (event && listRef.current?.contains(event.target as Node)) return
       const rect = triggerRef.current?.getBoundingClientRect()
       if (!rect) return
       const gap = 6
@@ -108,9 +110,22 @@ export function SelectMenu({
   }, [open])
 
   useEffect(() => {
-    if (!open) return
-    const active = listRef.current?.querySelector('.select-menu-option.active')
-    active?.scrollIntoView({ block: 'nearest' })
+    if (!open) {
+      alignedRef.current = false
+      return
+    }
+    if (!box || alignedRef.current) return
+    const list = listRef.current
+    const active = list?.querySelector<HTMLElement>('.select-menu-option.active')
+    if (!list || !active) return
+    alignedRef.current = true
+    const listRect = list.getBoundingClientRect()
+    const activeRect = active.getBoundingClientRect()
+    if (activeRect.top < listRect.top) {
+      list.scrollTop -= listRect.top - activeRect.top
+    } else if (activeRect.bottom > listRect.bottom) {
+      list.scrollTop += activeRect.bottom - listRect.bottom
+    }
   }, [open, box])
 
   return (

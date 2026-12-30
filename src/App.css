@@ -340,6 +340,8 @@ textarea {
   position: fixed;
   z-index: 35;
   overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   margin: 0;
   padding: 0.35rem;
   list-style: none;
