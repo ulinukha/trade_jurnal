@@ -1,5 +1,6 @@
 import { useCurrency } from '../context/CurrencyContext'
 import { CURRENCY_OPTIONS, parseAppCurrency } from '../utils/currency'
+import { SelectMenu } from './SelectMenu'
 
 interface CurrencyToggleProps {
   disabled?: boolean
@@ -11,22 +12,20 @@ export function CurrencyToggle({ disabled }: CurrencyToggleProps) {
   return (
     <label className="currency-select-wrap">
       <span className="sr-only">Currency</span>
-      <select
+      <SelectMenu
         className="currency-select"
-        aria-label="Currency"
+        ariaLabel="Currency"
         value={currency}
         disabled={disabled}
-        onChange={(e) => {
-          const next = parseAppCurrency(e.target.value)
-          if (next !== currency) setCurrency(next)
+        options={CURRENCY_OPTIONS.map((option) => ({
+          value: option.code,
+          label: option.name,
+        }))}
+        onChange={(next) => {
+          const parsed = parseAppCurrency(next)
+          if (parsed !== currency) setCurrency(parsed)
         }}
-      >
-        {CURRENCY_OPTIONS.map((option) => (
-          <option key={option.code} value={option.code}>
-            {option.name}
-          </option>
-        ))}
-      </select>
+      />
     </label>
   )
 }

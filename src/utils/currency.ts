@@ -123,3 +123,49 @@ export function formatPnL(
   if (value > 0) return `+${abs}`
   return abs
 }
+
+const COMPACT_PREFIX: Partial<Record<AppCurrency, string>> = {
+  USD: '$',
+  CNY: '¥',
+  EUR: '€',
+  HKD: 'HK$',
+  SGD: 'S$',
+  AUD: 'A$',
+}
+
+function formatCompactAbs(abs: number, currency: AppCurrency): string {
+  const idr = currency === 'IDR'
+  const locale = idr ? 'id-ID' : 'en-US'
+  const fmt = (n: number, digits: number) =>
+    new Intl.NumberFormat(locale, {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: 0,
+    }).format(n)
+
+  if (idr) {
+    if (abs >= 1_000_000_000) return `${fmt(abs / 1_000_000_000, 1)}M`
+    if (abs >= 1_000_000) return `${fmt(abs / 1_000_000, 1)}jt`
+    if (abs >= 1_000) return `${fmt(abs / 1_000, abs >= 10_000 ? 0 : 1)}rb`
+    return fmt(Math.trunc(abs), 0)
+  }
+
+  if (abs >= 1_000_000_000) return `${fmt(abs / 1_000_000_000, 1)}B`
+  if (abs >= 1_000_000) return `${fmt(abs / 1_000_000, 1)}M`
+  if (abs >= 1_000) return `${fmt(abs / 1_000, 1)}K`
+  return fmt(abs, CURRENCY_META[currency].decimals)
+}
+
+export function formatCompactPnL(
+  value: number,
+  currency: AppCurrency = 'USD',
+): string {
+  const abs = Math.abs(value)
+  if (abs < 1_000) return formatPnL(value, currency)
+
+  const compact = formatCompactAbs(abs, currency)
+  const sign = value > 0 ? '+' : value < 0 ? '-' : ''
+
+  if (currency === 'IDR') return `${sign}${compact}`
+  if (currency === 'CENT') return `${sign}${compact}¢`
+  return `${sign}${COMPACT_PREFIX[currency] ?? ''}${compact}`
+}

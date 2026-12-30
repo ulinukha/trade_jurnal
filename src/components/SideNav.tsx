@@ -34,68 +34,99 @@ function ChallengeIcon() {
   )
 }
 
+function MenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {open ? (
+        <path d="M7 7l10 10M17 7 7 17" />
+      ) : (
+        <path d="M5 7h14M5 12h14M5 17h14" />
+      )}
+    </svg>
+  )
+}
+
 export function SideNav({ open, tab, onToggle, onTab }: SideNavProps) {
   return (
-    <aside className={open ? 'side-nav open' : 'side-nav'}>
-      <div className="side-nav-brand">
-        <span className="side-nav-logo" aria-hidden="true">
-          <span className="side-nav-logo-dot" />
-        </span>
-        <span className="side-nav-brand-text">
-          <strong>Fikz</strong>
-          <em>Tracker</em>
-        </span>
-      </div>
+    <>
       <button
         type="button"
-        className="side-nav-toggle"
+        className="side-nav-burger"
         onClick={onToggle}
         aria-expanded={open}
         aria-label={open ? 'Tutup menu' : 'Buka menu'}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {open ? (
-            <path d="M14.5 6.5 9 12l5.5 5.5" />
-          ) : (
-            <path d="M9.5 6.5 15 12l-5.5 5.5" />
-          )}
-        </svg>
+        <MenuIcon open={open} />
       </button>
-      <nav className="side-nav-list">
+      {open && (
         <button
           type="button"
-          className={tab === 'logging' ? 'side-nav-item active' : 'side-nav-item'}
-          onClick={() => onTab('logging')}
-        >
-          <span className="side-nav-icon">
-            <LoggingIcon />
+          className="side-nav-backdrop"
+          aria-label="Tutup menu"
+          onClick={onToggle}
+        />
+      )}
+      <aside className={open ? 'side-nav open' : 'side-nav'}>
+        <div className="side-nav-brand">
+          <span className="side-nav-logo" aria-hidden="true">
+            <span className="side-nav-logo-dot" />
           </span>
-          <span className="side-nav-label">Logging</span>
-        </button>
+          <span className="side-nav-brand-text">
+            <strong>Fikz</strong>
+            <em>Tracker</em>
+          </span>
+        </div>
         <button
           type="button"
-          className={tab === 'chrono' ? 'side-nav-item active' : 'side-nav-item'}
-          onClick={() => onTab('chrono')}
+          className="side-nav-toggle"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={open ? 'Tutup menu' : 'Buka menu'}
         >
-          <span className="side-nav-icon">
-            <ChronoIcon />
-          </span>
-          <span className="side-nav-label">Chrono</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {open ? (
+              <path d="M14.5 6.5 9 12l5.5 5.5" />
+            ) : (
+              <path d="M9.5 6.5 15 12l-5.5 5.5" />
+            )}
+          </svg>
         </button>
-        <button
-          type="button"
-          className={
-            tab === 'challenge' ? 'side-nav-item active' : 'side-nav-item'
-          }
-          onClick={() => onTab('challenge')}
-        >
-          <span className="side-nav-icon">
-            <ChallengeIcon />
-          </span>
-          <span className="side-nav-label">Challenge</span>
-        </button>
-      </nav>
-    </aside>
+        <nav className="side-nav-list">
+          <button
+            type="button"
+            className={tab === 'logging' ? 'side-nav-item active' : 'side-nav-item'}
+            onClick={() => onTab('logging')}
+          >
+            <span className="side-nav-icon">
+              <LoggingIcon />
+            </span>
+            <span className="side-nav-label">Logging</span>
+          </button>
+          <button
+            type="button"
+            className={tab === 'chrono' ? 'side-nav-item active' : 'side-nav-item'}
+            onClick={() => onTab('chrono')}
+          >
+            <span className="side-nav-icon">
+              <ChronoIcon />
+            </span>
+            <span className="side-nav-label">Chrono</span>
+          </button>
+          <button
+            type="button"
+            className={
+              tab === 'challenge' ? 'side-nav-item active' : 'side-nav-item'
+            }
+            onClick={() => onTab('challenge')}
+          >
+            <span className="side-nav-icon">
+              <ChallengeIcon />
+            </span>
+            <span className="side-nav-label">Challenge</span>
+          </button>
+        </nav>
+      </aside>
+    </>
   )
 }
 

@@ -92,6 +92,7 @@ export interface AppSettings {
   initialEquity: number | null
   currency: AppCurrency
   challengeChecks?: Record<string, boolean>
+  challengeChecksVersion?: number
   updatedAt?: string
 }
 

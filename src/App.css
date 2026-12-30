@@ -27,6 +27,8 @@ html,
 body,
 #root {
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -210,6 +212,20 @@ textarea {
   justify-content: center;
 }
 
+.side-nav-backdrop,
+.side-nav-burger {
+  display: none;
+}
+
+.side-nav-burger svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
 .app {
   width: 100%;
   max-width: 1680px;
@@ -254,16 +270,14 @@ textarea {
   margin: 0;
 }
 
-.chrono-legend,
-.chrono-hours {
+.chrono-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   align-items: center;
 }
 
-.chrono-swatch,
-.chrono-hour {
+.chrono-swatch {
   border: 1px solid var(--line);
   background: #151a22;
   border-radius: 999px;
@@ -272,14 +286,89 @@ textarea {
   font-weight: 800;
 }
 
-.chrono-hour {
-  cursor: pointer;
-  color: var(--muted);
+.chrono-hour-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
 }
 
-.chrono-hour.active {
+.chrono-hour-filter span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chrono-hour-filter .select-menu {
+  min-width: 9.5rem;
+}
+
+.select-menu {
+  position: relative;
+  min-width: 0;
+}
+
+.select-menu-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background:
+    #0f131a
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b95a3' d='M1.2 1.2 6 6l4.8-4.8'/%3E%3C/svg%3E")
+    no-repeat right 0.7rem center;
+  padding: 0.48rem 2rem 0.48rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 800;
   color: var(--ink);
-  border-color: var(--orange);
+  cursor: pointer;
+  text-align: left;
+}
+
+.select-menu-trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.select-menu-list {
+  position: fixed;
+  z-index: 35;
+  overflow: auto;
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12161d;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+.select-menu-option {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-menu-option:hover,
+.select-menu-option.active {
+  background: #1c2430;
+  color: #fff;
 }
 
 .chrono-swatch.up,
@@ -325,6 +414,8 @@ textarea {
 }
 
 .chrono-table-wrap {
+  max-width: 100%;
+  min-width: 0;
   max-height: min(72vh, 920px);
   overflow: auto;
   border: 1px solid var(--line);
@@ -435,24 +526,11 @@ textarea {
 
 .currency-select {
   min-width: 11.5rem;
-  appearance: none;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background:
-    #0f131a
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238b95a3' d='M1.2 1.2 6 6l4.8-4.8'/%3E%3C/svg%3E")
-    no-repeat right 0.7rem center;
-  padding: 0.48rem 2rem 0.48rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  color: var(--ink);
-  cursor: pointer;
 }
 
-.currency-select:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.currency-select .select-menu-trigger {
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
 }
 
 .capital-panel {
@@ -479,6 +557,7 @@ textarea {
 */
 .stat {
   --accent: #f0a14a;
+  min-width: 0;
   border-radius: 14px;
   background: var(--accent);
   padding: 0 0 0 5px;
@@ -490,11 +569,16 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
+  min-width: 0;
   min-height: 108px;
   padding: 1.1rem 1.15rem;
   border-radius: 12px;
   background: #12171f;
   border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stat-copy {
+  min-width: 0;
 }
 
 .stat-label {
@@ -718,7 +802,7 @@ textarea {
 
 .dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
   gap: 1rem;
   align-items: start;
 }
@@ -738,6 +822,7 @@ textarea {
 }
 
 .panel {
+  min-width: 0;
   padding: 1rem 1.05rem 1.15rem;
   border-radius: var(--radius);
 }
@@ -836,6 +921,7 @@ textarea {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.55rem;
+  min-width: 0;
 }
 
 .daily-limits.stop {
@@ -849,6 +935,12 @@ textarea {
 .daily-limit-item {
   display: grid;
   gap: 0.2rem;
+  min-width: 0;
+}
+
+.daily-limit-item strong,
+.daily-limit-item em {
+  overflow-wrap: anywhere;
 }
 
 .daily-limit-item span {
@@ -919,11 +1011,14 @@ textarea {
 }
 
 .trade-table-wrap {
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
 }
 
 .trade-table {
   width: 100%;
+  min-width: 680px;
   border-collapse: collapse;
   font-size: 0.84rem;
 }
@@ -1042,6 +1137,8 @@ textarea {
 }
 
 .calendar-panel {
+  min-width: 0;
+  max-width: 100%;
   border-radius: 20px;
   overflow: hidden;
 }
@@ -1183,7 +1280,6 @@ textarea {
   color: #fdba74;
 }
 
-.cal-filter,
 .field input,
 .field select,
 .field textarea {
@@ -1198,32 +1294,25 @@ textarea {
 
 .cal-filter {
   min-width: 8.5rem;
+}
+
+.cal-filter .select-menu-trigger {
   padding: 0.5rem 2rem 0.5rem 0.85rem;
   font-weight: 700;
   color: #fdba74;
-  background:
-    linear-gradient(45deg, transparent 50%, #fdba74 50%) calc(100% - 14px) calc(50% - 2px) / 5px 5px no-repeat,
-    linear-gradient(135deg, #fdba74 50%, transparent 50%) calc(100% - 9px) calc(50% - 2px) / 5px 5px no-repeat,
-    rgba(15, 19, 26, 0.95);
-  border: 1px solid rgba(249, 115, 22, 0.45);
+  border-color: rgba(249, 115, 22, 0.45);
   box-shadow: 0 -3px 8px -3px rgba(249, 115, 22, 0.35);
-  cursor: pointer;
 }
 
-.cal-filter:hover,
-.cal-filter:focus {
+.cal-filter .select-menu-trigger:hover,
+.cal-filter .select-menu-trigger:focus {
   border-color: rgba(251, 146, 60, 0.75);
   background-color: rgba(249, 115, 22, 0.1);
 }
 
-.cal-filter option {
-  color: #1a1208;
-  background: #fff7ed;
-}
-
 .calendar-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0 0.85rem 0.85rem;
 }
@@ -1318,7 +1407,9 @@ textarea {
 .day-cell,
 .week-total {
   position: relative;
+  min-width: 0;
   min-height: 78px;
+  overflow: hidden;
   border-radius: 12px;
   border: 1px solid transparent;
 }
@@ -1396,9 +1487,16 @@ textarea {
 }
 
 .day-pnl {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
   font-family: var(--mono);
-  font-size: clamp(0.72rem, 1.1vw, 0.88rem);
+  font-size: clamp(0.58rem, 0.95vw, 0.78rem);
   font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .day-cell.profit .day-pnl,
@@ -1466,9 +1564,16 @@ textarea {
 }
 
 .week-pnl {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
   font-family: var(--mono);
   font-weight: 700;
-  font-size: clamp(0.72rem, 1.1vw, 0.88rem);
+  font-size: clamp(0.58rem, 0.95vw, 0.78rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
 }
 
 .week-total.profit .week-pnl,
@@ -1876,6 +1981,10 @@ textarea {
   .trade-dialog-grid {
     grid-template-columns: 1fr;
   }
+
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 800px) {
@@ -1884,21 +1993,25 @@ textarea {
   .field-row,
   .field-row.cols-2,
   .daily-limits {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .calendar-head,
   .calendar-row {
-    grid-template-columns: repeat(7, minmax(56px, 1fr)) minmax(68px, 80px);
+    grid-template-columns: repeat(7, minmax(46px, 1fr)) minmax(54px, 0.9fr);
   }
 
   .calendar-grid.hide-weekend .calendar-head,
   .calendar-grid.hide-weekend .calendar-row {
-    grid-template-columns: repeat(5, minmax(56px, 1fr)) minmax(68px, 80px);
+    grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(52px, 0.9fr);
   }
 
   .calendar-grid {
     overflow-x: auto;
+  }
+
+  .calendar-grid.hide-weekend {
+    overflow-x: hidden;
   }
 }
 
@@ -1978,6 +2091,8 @@ textarea {
 }
 
 .challenge-table-wrap {
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -2071,6 +2186,184 @@ textarea {
 
 @media (max-width: 560px) {
   .challenge-summary {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .side-nav-burger {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    top: 0.7rem;
+    left: 0.7rem;
+    z-index: 50;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #141922;
+    cursor: pointer;
+  }
+
+  .side-nav,
+  .side-nav.open {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    width: min(240px, 82vw);
+    height: 100vh;
+    min-height: 100vh;
+    padding: 0.9rem 0.7rem;
+    overflow-y: auto;
+    transform: translateX(-105%);
+    transition: transform 0.18s ease;
+    box-shadow: none;
+  }
+
+  .side-nav.open {
+    transform: none;
+    box-shadow: 18px 0 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .side-nav-toggle {
+    display: none;
+  }
+
+  .side-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    border: 0;
+    padding: 0;
+    background: rgba(4, 6, 10, 0.55);
+    cursor: pointer;
+  }
+
+  .shell-main {
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .app,
+  .chrono-page,
+  .challenge-page {
+    padding-top: 3.6rem;
+  }
+
+  .hero,
+  .panel-header,
+  .capital-header-compact,
+  .history-head,
+  .calendar-toolbar,
+  .pair-bar {
+    flex-wrap: wrap;
+  }
+
+  .hero {
+    align-items: flex-start;
+  }
+
+  .hero h1 {
+    font-size: 1.15rem;
+  }
+
+  .panel-header-actions,
+  .pair-bar-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .currency-select {
+    min-width: 8.5rem;
+    width: auto;
+    flex: 1 1 8.5rem;
+  }
+
+  .select-menu-option {
+    min-height: 48px;
+    font-size: 16px;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .stat-face {
+    min-height: 88px;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .stat-value {
+    font-size: 1.15rem;
+  }
+
+  .stat-icon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .calendar-grid {
+    padding-left: 0.45rem;
+    padding-right: 0.45rem;
+    gap: 0.28rem;
+  }
+
+  .calendar-head,
+  .calendar-row {
+    gap: 0.22rem;
+  }
+
+  .day-cell,
+  .week-total {
+    min-height: 64px;
+    padding: 1rem 0.08rem 0.7rem;
+    border-radius: 10px;
+  }
+
+  .day-pnl,
+  .week-pnl {
+    font-size: 0.54rem;
+    letter-spacing: -0.05em;
+  }
+
+  .day-pct,
+  .week-pct {
+    right: 0.22rem;
+    bottom: 0.2rem;
+    font-size: 0.58rem;
+  }
+
+  .cal-stat strong {
+    font-size: 0.82rem;
+  }
+
+  .challenge-table {
+    min-width: 720px;
+  }
+
+  .challenge-save {
+    white-space: normal;
+  }
+
+  .modal-backdrop {
+    padding: 0.6rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .summary-grid,
+  .calendar-stats,
+  .daily-limits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .day-cell,
+  .week-total {
+    min-height: 58px;
+  }
+
+  .pair-bar-label {
+    width: 100%;
   }
 }

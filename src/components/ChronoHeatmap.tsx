@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { SelectMenu } from './SelectMenu'
 
 type ChronoSide = 'UP' | 'DOWN' | 'NEUTRAL'
 
@@ -212,27 +213,20 @@ export function ChronoHeatmap() {
           <p className="banner error">{status.error || status.message}</p>
         )}
 
-        <div className="chrono-hours">
-          <button
-            type="button"
-            className={hour === 'all' ? 'chrono-hour active' : 'chrono-hour'}
-            onClick={() => setHour('all')}
-          >
-            Semua
-          </button>
-          {Array.from({ length: 24 }, (_, i) => {
-            const value = String(i).padStart(2, '0')
-            return (
-              <button
-                key={value}
-                type="button"
-                className={hour === value ? 'chrono-hour active' : 'chrono-hour'}
-                onClick={() => setHour(value)}
-              >
-                {value}
-              </button>
-            )
-          })}
+        <div className="chrono-hour-filter">
+          <span>Jam</span>
+          <SelectMenu
+            ariaLabel="Filter jam"
+            value={hour}
+            onChange={setHour}
+            options={[
+              { value: 'all', label: 'Semua jam' },
+              ...Array.from({ length: 24 }, (_, i) => {
+                const value = String(i).padStart(2, '0')
+                return { value, label: `${value}:00` }
+              }),
+            ]}
+          />
         </div>
 
         <div className="chrono-table-wrap" ref={tableRef}>

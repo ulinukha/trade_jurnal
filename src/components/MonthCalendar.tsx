@@ -9,6 +9,7 @@ import {
 import { useCurrency } from '../context/CurrencyContext'
 import { isFutureDate, todayStr } from '../utils/date'
 import type { DailyEntry, Withdrawal } from '../types/journal'
+import { SelectMenu } from './SelectMenu'
 
 const WEEKDAYS_ALL = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 const WEEKDAYS_HIDE = ['MON', 'TUE', 'WED', 'THU', 'FRI']
@@ -96,7 +97,7 @@ export function MonthCalendar({
   onSelectDate,
   onMonthChange,
 }: MonthCalendarProps) {
-  const { formatPnL } = useCurrency()
+  const { formatCompactPnL, formatPnL } = useCurrency()
   const [hideWeekend, setHideWeekend] = useState(true)
   const [year, month] = monthValue.split('-').map(Number)
   const weeks = buildMonthWeeks(year, month, entries, withdrawals)
@@ -137,19 +138,16 @@ export function MonthCalendar({
       </div>
 
       <div className="calendar-controls">
-        <select
+        <SelectMenu
           className="cal-filter"
+          ariaLabel="Filter pair"
           value={pairFilter}
-          onChange={(e) => onPairFilter(e.target.value)}
-          aria-label="Filter pair"
-        >
-          <option value="all">All Symbols</option>
-          {pairs.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
-        </select>
+          onChange={onPairFilter}
+          options={[
+            { value: 'all', label: 'All Symbols' },
+            ...pairs.map((pair) => ({ value: pair, label: pair })),
+          ]}
+        />
 
         <div className="calendar-month-nav">
           <button
@@ -177,8 +175,11 @@ export function MonthCalendar({
       <div className="calendar-stats">
         <div className="cal-stat">
           <span>Month PnL</span>
-          <strong className={summary.totalProfit >= 0 ? 'up' : 'down'}>
-            {formatPnL(summary.totalProfit)}
+          <strong
+            className={summary.totalProfit >= 0 ? 'up' : 'down'}
+            title={formatPnL(summary.totalProfit)}
+          >
+            {formatCompactPnL(summary.totalProfit)}
           </strong>
         </div>
         <div className="cal-stat">
@@ -287,15 +288,16 @@ export function MonthCalendar({
                     <span className="day-num">{day.dayNumber}</span>
                     {!future && hasEntry ? (
                       <>
-                        <span className="day-pnl">{formatPnL(profit!)}</span>
+                        <span className="day-pnl" title={formatPnL(profit!)}>
+                          {formatCompactPnL(profit!)}
+                        </span>
                         {dayPct != null && (
                           <span className="day-pct">{formatDayPct(dayPct)}</span>
                         )}
                       </>
                     ) : !future && hasCashflow ? (
-                      <span className="day-pnl">
-                        {cashflowNet > 0 ? '+' : ''}
-                        {formatPnL(cashflowNet)}
+                      <span className="day-pnl" title={formatPnL(cashflowNet)}>
+                        {formatCompactPnL(cashflowNet)}
                       </span>
                     ) : null}
                   </button>
@@ -308,8 +310,9 @@ export function MonthCalendar({
                   <>
                     <span
                       className={`week-pnl ${week.totalProfit >= 0 ? 'up' : 'down'}`}
+                      title={formatPnL(week.totalProfit)}
                     >
-                      {formatPnL(week.totalProfit)}
+                      {formatCompactPnL(week.totalProfit)}
                     </span>
                     {week.returnPct != null && (
                       <span className="week-pct">

@@ -23,6 +23,7 @@ export async function getSettings(): Promise<AppSettings | null> {
     initialEquity: initialEquity || null,
     currency: parseAppCurrency(data.currency),
     challengeChecks,
+    challengeChecksVersion: Number(data.challengeChecksVersion ?? 1) || 1,
     updatedAt: data.updatedAt ? String(data.updatedAt) : undefined,
   }
 }
@@ -53,11 +54,13 @@ export async function saveCurrency(currency: AppCurrency): Promise<void> {
 
 export async function saveChallengeChecks(
   challengeChecks: Record<string, boolean>,
+  challengeChecksVersion = 3,
 ): Promise<void> {
   await setDoc(
     doc(requireDb(), COLLECTION, SETTINGS_ID),
     {
       challengeChecks,
+      challengeChecksVersion,
       updatedAt: new Date().toISOString(),
     },
     { merge: true },

@@ -42,6 +42,10 @@ import type {
 import { CurrencyProvider } from './context/CurrencyContext'
 import { tradesForDate, tradesToDailyEntries } from './utils/aggregate'
 import { calcPreviousClose } from './utils/calc'
+import {
+  CHALLENGE_CHECKS_VERSION,
+  migrateChallengeChecks,
+} from './utils/challenge'
 import { todayStr } from './utils/date'
 import './App.css'
 
@@ -50,6 +54,7 @@ function monthFromDate(date: string) {
 }
 
 const CHALLENGE_CHECKS_KEY = 'fikz-challenge-checks'
+const CHALLENGE_CHECKS_VERSION_KEY = 'fikz-challenge-checks-version'
 
 function readLocalChallengeChecks(): Record<string, boolean> {
   try {
@@ -60,10 +65,27 @@ function readLocalChallengeChecks(): Record<string, boolean> {
     for (const [date, value] of Object.entries(parsed)) {
       if (typeof value === 'boolean') checks[date] = value
     }
-    return checks
+    const version = Number(localStorage.getItem(CHALLENGE_CHECKS_VERSION_KEY) ?? 1)
+    const migrated = migrateChallengeChecks(checks, version)
+    if (migrated.migrated) {
+      localStorage.setItem(CHALLENGE_CHECKS_KEY, JSON.stringify(migrated.checks))
+      localStorage.setItem(
+        CHALLENGE_CHECKS_VERSION_KEY,
+        String(CHALLENGE_CHECKS_VERSION),
+      )
+    }
+    return migrated.checks
   } catch {
     return {}
   }
+}
+
+function persistLocalChallengeChecks(checks: Record<string, boolean>) {
+  localStorage.setItem(CHALLENGE_CHECKS_KEY, JSON.stringify(checks))
+  localStorage.setItem(
+    CHALLENGE_CHECKS_VERSION_KEY,
+    String(CHALLENGE_CHECKS_VERSION),
+  )
 }
 
 export default function App() {
@@ -93,9 +115,10 @@ export default function App() {
     const saved = localStorage.getItem('fikz-tab')
     return saved === 'chrono' || saved === 'challenge' ? saved : 'logging'
   })
-  const [navOpen, setNavOpen] = useState(
-    () => localStorage.getItem('fikz-nav') !== '0',
-  )
+  const [navOpen, setNavOpen] = useState(() => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 800) return false
+    return localStorage.getItem('fikz-nav') !== '0'
+  })
 
   const filteredTrades = useMemo(
     () =>
@@ -169,14 +192,21 @@ export default function App() {
         setInitialEquity(settingsRes.value?.initialEquity ?? null)
         setCurrency(settingsRes.value?.currency ?? 'USD')
         if (settingsRes.value?.challengeChecks) {
+          const remote = migrateChallengeChecks(
+            settingsRes.value.challengeChecks,
+            settingsRes.value.challengeChecksVersion ?? 1,
+          )
           setChallengeChecks((current) => {
             const next = {
               ...current,
-              ...settingsRes.value?.challengeChecks,
+              ...remote.checks,
             }
-            localStorage.setItem(CHALLENGE_CHECKS_KEY, JSON.stringify(next))
+            persistLocalChallengeChecks(next)
             return next
           })
+          if (remote.migrated) {
+            void saveChallengeChecks(remote.checks, CHALLENGE_CHECKS_VERSION)
+          }
         }
       }
       if (tradesRes.status === 'fulfilled') {
@@ -373,12 +403,12 @@ export default function App() {
     async (date: string, checked: boolean) => {
       const nextChecks = { ...challengeChecks, [date]: checked }
       setChallengeChecks(nextChecks)
-      localStorage.setItem(CHALLENGE_CHECKS_KEY, JSON.stringify(nextChecks))
+      persistLocalChallengeChecks(nextChecks)
       setChallengeSave('saving')
       setError('')
       try {
         if (isFirebaseConfigured) {
-          await saveChallengeChecks(nextChecks)
+          await saveChallengeChecks(nextChecks, CHALLENGE_CHECKS_VERSION)
         }
         setChallengeSave('saved')
       } catch (err) {
@@ -393,12 +423,15 @@ export default function App() {
   function handleTab(next: TabId) {
     setTab(next)
     localStorage.setItem('fikz-tab', next)
+    if (window.innerWidth <= 800) setNavOpen(false)
   }
 
   function handleNavToggle() {
     setNavOpen((open) => {
       const next = !open
-      localStorage.setItem('fikz-nav', next ? '1' : '0')
+      if (window.innerWidth > 800) {
+        localStorage.setItem('fikz-nav', next ? '1' : '0')
+      }
       return next
     })
   }
