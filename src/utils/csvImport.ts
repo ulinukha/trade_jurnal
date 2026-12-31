@@ -297,7 +297,8 @@ export function parseTradeCsv(
     const duplicateTicket =
       Boolean(ticket) && (tickets.has(ticket) || seenTickets.has(ticket))
     const duplicateFingerprint =
-      fingerprints.has(fingerprint) || seenFingerprints.has(fingerprint)
+      !ticket &&
+      (fingerprints.has(fingerprint) || seenFingerprints.has(fingerprint))
 
     if (duplicateTicket || duplicateFingerprint) {
       rows.push({
@@ -306,14 +307,16 @@ export function parseTradeCsv(
         input,
         status: 'duplicate',
         message: duplicateTicket
-          ? `Ticket ${ticket} is already in the journal.`
+          ? seenTickets.has(ticket)
+            ? `Ticket ${ticket} is repeated in this CSV.`
+            : `Ticket ${ticket} is already in the journal.`
           : 'This trade already exists in the journal.',
       })
       continue
     }
 
     if (ticket) seenTickets.add(ticket)
-    seenFingerprints.add(fingerprint)
+    else seenFingerprints.add(fingerprint)
     rows.push({
       line,
       ticket,

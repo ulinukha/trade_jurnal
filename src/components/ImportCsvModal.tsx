@@ -117,7 +117,8 @@ export function ImportCsvModal({
           Use the MT5 CSV with columns ticket, opening_time_utc, type, lots,
           symbol, opening_price, closing_price, profit, and close_reason.
           Tickets already in the journal are skipped, including when the same
-          file is uploaded more than once in a day.
+          file is uploaded more than once in a day. Layering trades with
+          different tickets are imported even if price and time match.
         </p>
 
         {!hasInitialEquity && (
